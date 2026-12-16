@@ -128,8 +128,11 @@ function getPickDistFromDraws(draws) {
   return active > 0 && hot / active > 0.5 ? { hot: 3, avg: 2 } : { hot: 2, avg: 3 };
 }
 
-// Ster-indeling: 'rank' = top 3 hot / onderste 3 cold / rest avg, 'threshold' = ±30% t.o.v. gemiddelde
-const STAR_TIER_MODE = 'rank';
+// Ster-indeling (instelbaar in admin):
+//   'threshold' = Standaard: hot/cold op basis van ±30% t.o.v. het gemiddelde
+//   'rank'      = Gespreid:  top 3 hot / onderste 3 cold / rest avg
+let STAR_TIER_MODE = 'rank';
+try { const m = localStorage.getItem('em_star_mode'); if (m === 'rank' || m === 'threshold') STAR_TIER_MODE = m; } catch(e) {}
 const STAR_TIER_COUNT = 3;
 
 function getStarStrategy(){
@@ -165,7 +168,6 @@ function getStarStrategy(){
   }
 
   // Rangordelijke indeling: top N = hot, onderste N = cold, rest = avg.
-  // Zet STAR_TIER_MODE op 'threshold' om terug te keren naar de drempelmethode (±30%).
   if (STAR_TIER_MODE === 'rank') {
     const byFreq = [...starData].sort((a,b) => b.f - a.f || b.combinedScore - a.combinedScore);
     byFreq.forEach((s, i) => {
@@ -700,7 +702,7 @@ function updateAll(){
   const starTitle = document.getElementById('starStratTitle');
   const starSub = document.getElementById('starSub');
   const ruleStarCount = document.getElementById('ruleStarCount');
-  if(starTitle) starTitle.textContent = 'Stars Strategy — hot/cold analysis M/B specific';
+  if(starTitle) starTitle.textContent = 'Stars Strategy — ' + (STAR_TIER_MODE === 'rank' ? 'Gespreid (3 hot · 6 avg · 3 cold)' : 'Standaard (±30%)') + ' · M/B specific';
   if(starSub) starSub.innerHTML =
     `<span style="color:#C0392B;font-weight:500;">🔥 Hot: ${hotStars.length > 0 ? hotStars.map(s=>'★'+s).join(' · ') : '—'}</span><br>` +
     `<span style="color:#E67E22;font-weight:500;">📊 Average: ${avgStars.length > 0 ? avgStars.map(s=>'★'+s).join(' · ') : '—'}</span><br>` +

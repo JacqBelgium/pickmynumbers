@@ -121,6 +121,14 @@ function adminRefreshPanel(){
     document.getElementById('adminMbCount').textContent=mbCount;
   }
 
+  // Sterren-indeling selector
+  const starSel=document.getElementById('adminStarMode');
+  if(starSel){
+    const modes=[['threshold','Standaard (±30%)'],['rank','Gespreid (3-6-3)']];
+    starSel.innerHTML=modes.map(([m,label])=>
+      `<button class="btn-admin ${STAR_TIER_MODE===m?'btn-admin-primary':''}" onclick="adminSetStarMode('${m}')">${label}</button>`).join('');
+  }
+
   document.getElementById('adminDrawList').innerHTML=ALL_DRAWS.filter(d=>d.machine>0).slice(0,30).map((d,i)=>`
     <div class="admin-draw-item">
       <span class="adi-date">${d.date}</span>
@@ -134,6 +142,14 @@ function adminRefreshPanel(){
     </div>`).join('');
 }
 
+function adminSetStarMode(mode){
+  if (mode !== 'rank' && mode !== 'threshold') return;
+  STAR_TIER_MODE = mode;
+  try { localStorage.setItem('em_star_mode', mode); } catch(e) {}
+  adminRefreshPanel();
+  updateAll();
+}
+
 function adminSetMachineBal(machine, bal){
   currentMachine=machine;
   currentBal=bal;
@@ -143,7 +159,7 @@ function adminSetMachineBal(machine, bal){
   renderMatrix();
   updateSom();
   updateConsec();
-  selectTickets(3);
+  selectTickets(6);
   renderRendement();
 }
 
